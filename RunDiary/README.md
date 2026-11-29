@@ -2,6 +2,12 @@
 
 记录每次跑步的穿搭和体感：温度、体感温度、湿度、天气、风力、穿搭、跑步距离、体感评分。
 
+## 下载安装
+
+- 最新 APK 直链：<https://github.com/samzzzz/runfit/releases/latest/download/RunFit.apk>
+- 历史版本：<https://github.com/samzzzz/runfit/releases>
+- 手机安装时若提示「开发者身份未验证」，勾选「已知悉应用风险」→「仍然安装」即可（只是警告，不拦截）
+
 ## 产物
 
 - APK：`app/build/outputs/apk/release/app-release.apk`（已签名，可直接安装）
