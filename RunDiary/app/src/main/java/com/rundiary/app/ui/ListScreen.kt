@@ -79,7 +79,7 @@ fun ListScreen(
         topBar = {
             TopAppBar(
                 title = {
-                    Text("跑步记录", fontWeight = FontWeight.Bold)
+                    Text("跑步穿搭记录", fontWeight = FontWeight.Bold)
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = MaterialTheme.colorScheme.surface,
