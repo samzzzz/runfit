@@ -114,7 +114,7 @@ fun ListScreen(
 
                 visible.isEmpty() -> EmptyState(
                     title = "没有匹配的记录",
-                    hint = "试试温度（15 或 1-5）或衣服（短袖）",
+                    hint = "试试体感温度（15 或 1-5）或衣服（短袖）",
                 )
 
                 else -> LazyColumn(
@@ -354,7 +354,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        placeholder = { Text("搜温度/范围/穿搭，如 15、1-5、短袖") },
+        placeholder = { Text("搜体感温度/范围/穿搭，如 15、1-5、短袖") },
         leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
         trailingIcon = {
             if (query.isNotEmpty()) {
@@ -393,9 +393,9 @@ private fun EmptyState(title: String, hint: String) {
 /**
  * 搜索匹配：
  * - 文字匹配穿搭 / 天气 / 位置 / 备注
- * - 数字匹配温度：`15` 命中 15.0~15.9，`15.5` 精确到 0.05
- * - 范围匹配温度：`1-5` 命中 1.0~5.9，`-5--1` 命中 -5.0~-1.9，也支持 `1~5`、`1到5`
- * - 纯数字也匹配湿度
+ * - 数字匹配体感温度：`15` 命中 15.0~15.9，`15.5` 精确到 0.05
+ * - 范围匹配体感温度：`1-5` 命中 1.0~5.9，`-5--1` 命中 -5.0~-1.9，也支持 `1~5`、`1到5`
+ * - 纯数字也匹配湿度（不匹配实测温度，只认体感温度）
  */
 private fun RunRecord.matchesQuery(query: String): Boolean {
     val needle = query.trim()
@@ -405,7 +405,7 @@ private fun RunRecord.matchesQuery(query: String): Boolean {
             .any { it.contains(needle, ignoreCase = true) }
     ) return true
 
-    val temps = listOfNotNull(temperatureC, apparentTemperatureC)
+    val temps = listOfNotNull(apparentTemperatureC)
 
     // 温度范围：1-5 / 1~5 / 1到5 / -5--1
     TempRange.matchEntire(needle)?.let { m ->
