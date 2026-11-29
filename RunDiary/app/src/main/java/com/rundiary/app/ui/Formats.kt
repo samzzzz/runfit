@@ -24,4 +24,7 @@ object Formats {
 
     /** 风力等级显示，如 "3级" */
     fun wind(level: Int?): String = level?.let { "$it 级" } ?: "—"
+
+    /** 湿度显示，如 "62%" */
+    fun humidity(percent: Int?): String = percent?.let { "$it%" } ?: "—"
 }

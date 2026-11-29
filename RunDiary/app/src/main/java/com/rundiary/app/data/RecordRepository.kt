@@ -93,6 +93,7 @@ private fun RunRecord.toJson(): JSONObject = JSONObject().apply {
     if (apparentTemperatureC != null) put("apparentTemperatureC", apparentTemperatureC)
     else put("apparentTemperatureC", JSONObject.NULL)
     if (windLevel != null) put("windLevel", windLevel) else put("windLevel", JSONObject.NULL)
+    if (humidityPercent != null) put("humidityPercent", humidityPercent) else put("humidityPercent", JSONObject.NULL)
     put("weatherText", weatherText)
     put("locationLabel", locationLabel)
     put("outfit", outfit)
@@ -114,6 +115,8 @@ private fun JSONObject.toRecord(): RunRecord = RunRecord(
             ?.let { beaufortFromKmh(it) }
         else -> null
     },
+    humidityPercent = if (isNull("humidityPercent")) null
+    else optInt("humidityPercent", -1).takeIf { it in 0..100 },
     weatherText = optString("weatherText", ""),
     locationLabel = optString("locationLabel", ""),
     outfit = optString("outfit", ""),

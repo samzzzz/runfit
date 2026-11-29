@@ -11,6 +11,8 @@ data class RunRecord(
     val apparentTemperatureC: Double? = null,
     /** 风力等级 0–12（蒲福风级） */
     val windLevel: Int? = null,
+    /** 相对湿度百分比 0–100 */
+    val humidityPercent: Int? = null,
     val weatherText: String = "",
     val locationLabel: String = "",
     val outfit: String = "",

@@ -23,6 +23,8 @@ data class WeatherSnapshot(
     /** 蒲福风级 0–12 */
     val windLevel: Int,
     val weatherCode: Int,
+    /** 相对湿度 0–100，接口没返回时为 null */
+    val humidityPercent: Int? = null,
 ) {
     val weatherText: String get() = weatherCodeText(weatherCode)
 }
@@ -79,7 +81,7 @@ object WeatherService {
         val url =
             "https://api.open-meteo.com/v1/forecast" +
                 "?latitude=$latitude&longitude=$longitude" +
-                "&hourly=temperature_2m,apparent_temperature,weather_code,wind_speed_10m" +
+                "&hourly=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m" +
                 "&start_date=$date&end_date=$date" +
                 "&wind_speed_unit=kmh" +
                 "&timezone=" + URLEncoder.encode(tz, "UTF-8")
@@ -102,6 +104,10 @@ object WeatherService {
             val feels = hourly.optJSONArray("apparent_temperature")?.optDouble(index, Double.NaN)
             val wind = hourly.optJSONArray("wind_speed_10m")?.optDouble(index, Double.NaN)
             val code = hourly.optJSONArray("weather_code")?.optInt(index, -1)
+            val humidity = hourly.optJSONArray("relative_humidity_2m")
+                ?.optDouble(index, Double.NaN)
+                ?.takeIf { !it.isNaN() }
+                ?.let { Math.round(it).toInt().coerceIn(0, 100) }
 
             if (temp == null || temp.isNaN() || code == null || code < 0) return null
             WeatherSnapshot(
@@ -109,6 +115,7 @@ object WeatherService {
                 apparentTemperatureC = feels?.takeIf { !it.isNaN() }?.let { round1(it) } ?: round1(temp),
                 windLevel = beaufortFromKmh(wind?.takeIf { !it.isNaN() } ?: 0.0),
                 weatherCode = code,
+                humidityPercent = humidity,
             )
         } catch (e: Exception) {
             null

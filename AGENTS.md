@@ -6,7 +6,7 @@
 
 - 根目录不是 git 仓库，也不是 monorepo：Android 工程全在 `RunDiary/`，单模块 `:app`，包名 `com.rundiary.app`。
 - 没有测试、没有 CI、没有 gradle wrapper（不存在 `./gradlew`）。改完代码的验证方式就是编译出 release APK。
-- `RunDiary/app/build/` 是构建产物，不要手改。根目录 `runfit.apk` 是发布副本；README 里写的 `../跑步记录-v1.0.apk` 已不存在。
+- `RunDiary/app/build/` 是构建产物，不要手改。根目录 `RunFit.apk` 是发布副本。
 
 ## 构建
 

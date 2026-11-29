@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -77,6 +78,7 @@ fun EditorScreen(
     var temperature by remember { mutableStateOf(record.temperatureC?.let { trimNum(it) } ?: "") }
     var apparent by remember { mutableStateOf(record.apparentTemperatureC?.let { trimNum(it) } ?: "") }
     var windLevel by remember { mutableStateOf(record.windLevel?.toString() ?: "") }
+    var humidity by remember { mutableStateOf(record.humidityPercent?.toString() ?: "") }
     var weatherText by remember { mutableStateOf(record.weatherText) }
     var locationLabel by remember { mutableStateOf(record.locationLabel) }
     var cityQuery by remember { mutableStateOf("") }
@@ -109,8 +111,9 @@ fun EditorScreen(
                         temperature = trimNum(snap.temperatureC)
                         apparent = trimNum(snap.apparentTemperatureC)
                         windLevel = snap.windLevel.toString()
+                        humidity = snap.humidityPercent?.toString() ?: ""
                         weatherText = snap.weatherText
-                        toast("已填入天气和城市")
+                        toast("已填入天气、湿度和城市")
                     } else {
                         toast("天气获取失败，可手动填写")
                     }
@@ -137,8 +140,9 @@ fun EditorScreen(
                         temperature = trimNum(snap.temperatureC)
                         apparent = trimNum(snap.apparentTemperatureC)
                         windLevel = snap.windLevel.toString()
+                        humidity = snap.humidityPercent?.toString() ?: ""
                         weatherText = snap.weatherText
-                        toast("已填入天气和城市")
+                        toast("已填入天气、湿度和城市")
                     } else {
                         toast("天气获取失败，可手动填写")
                     }
@@ -179,6 +183,7 @@ fun EditorScreen(
                                 temperatureC = parseNum(temperature),
                                 apparentTemperatureC = parseNum(apparent),
                                 windLevel = windLevel.trim().toIntOrNull()?.coerceIn(0, 12),
+                                humidityPercent = humidity.trim().toIntOrNull()?.coerceIn(0, 100),
                                 weatherText = weatherText.trim(),
                                 locationLabel = locationLabel.trim(),
                                 outfit = outfit.trim(),
@@ -200,6 +205,7 @@ fun EditorScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -312,7 +318,14 @@ fun EditorScreen(
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 NumField("温度 °C", temperature, { temperature = it }, Modifier.weight(1f))
                 NumField("体感 °C", apparent, { apparent = it }, Modifier.weight(1f))
-                NumField("风力（0-12 级）", windLevel, { windLevel = it }, Modifier.weight(1.2f))
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                NumField(
+                    "湿度 %", humidity, { humidity = it }, Modifier.weight(1f),
+                    keyboardType = KeyboardType.Number,
+                )
+                NumField("风力（0-12 级）", windLevel, { windLevel = it }, Modifier.weight(1f))
             }
 
             if (windLevel.trim().toIntOrNull() != null) {
@@ -418,13 +431,19 @@ private fun SectionTitle(icon: @Composable () -> Unit, text: String) {
 }
 
 @Composable
-private fun NumField(label: String, value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier) {
+private fun NumField(
+    label: String,
+    value: String,
+    onChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    keyboardType: KeyboardType = KeyboardType.Decimal,
+) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
         label = { Text(label) },
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         modifier = modifier,
     )
 }
