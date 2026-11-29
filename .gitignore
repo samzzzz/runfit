@@ -1,0 +1,15 @@
+# 构建产物
+*.apk
+RunDiary/build/
+RunDiary/app/build/
+RunDiary/.gradle/
+RunDiary/.kotlin/
+
+# 本机配置与签名机密（不入库）
+RunDiary/local.properties
+RunDiary/gradle.properties
+*.keystore
+*.jks
+
+# 系统文件
+.DS_Store

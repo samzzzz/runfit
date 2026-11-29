@@ -1,0 +1,12 @@
+org.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8
+org.gradle.parallel=true
+android.useAndroidX=true
+android.nonTransitiveRClass=true
+
+# 本地签名配置：复制本文件为 gradle.properties 后填入真实值。
+# 并把签名证书放到 app/release.keystore（该文件不入库）。
+# RELEASE_STORE_FILE 相对 app 模块目录解析。
+RELEASE_STORE_FILE=release.keystore
+RELEASE_STORE_PASSWORD=CHANGE_ME
+RELEASE_KEY_ALIAS=rundiary
+RELEASE_KEY_PASSWORD=CHANGE_ME
