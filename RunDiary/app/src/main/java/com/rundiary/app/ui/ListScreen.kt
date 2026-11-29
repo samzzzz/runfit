@@ -114,7 +114,7 @@ fun ListScreen(
 
                 visible.isEmpty() -> EmptyState(
                     title = "没有匹配的记录",
-                    hint = "试试温度（如 15）或衣服（如 短袖）",
+                    hint = "试试温度（15 或 1-5）或衣服（短袖）",
                 )
 
                 else -> LazyColumn(
@@ -354,7 +354,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp),
-        placeholder = { Text("搜温度或穿搭，如 15、短袖") },
+        placeholder = { Text("搜温度/范围/穿搭，如 15、1-5、短袖") },
         leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
         trailingIcon = {
             if (query.isNotEmpty()) {
@@ -391,8 +391,11 @@ private fun EmptyState(title: String, hint: String) {
 }
 
 /**
- * 搜索匹配：文字匹配穿搭 / 天气 / 位置 / 备注；
- * 数字匹配温度（整数按整数部分，如 15 命中 15.0~15.9）和湿度。
+ * 搜索匹配：
+ * - 文字匹配穿搭 / 天气 / 位置 / 备注
+ * - 数字匹配温度：`15` 命中 15.0~15.9，`15.5` 精确到 0.05
+ * - 范围匹配温度：`1-5` 命中 1.0~5.9，`-5--1` 命中 -5.0~-1.9，也支持 `1~5`、`1到5`
+ * - 纯数字也匹配湿度
  */
 private fun RunRecord.matchesQuery(query: String): Boolean {
     val needle = query.trim()
@@ -402,9 +405,23 @@ private fun RunRecord.matchesQuery(query: String): Boolean {
             .any { it.contains(needle, ignoreCase = true) }
     ) return true
 
+    val temps = listOfNotNull(temperatureC, apparentTemperatureC)
+
+    // 温度范围：1-5 / 1~5 / 1到5 / -5--1
+    TempRange.matchEntire(needle)?.let { m ->
+        val a = m.groupValues[1].toDoubleOrNull() ?: return@let
+        val b = m.groupValues[2].toDoubleOrNull() ?: return@let
+        val lo = minOf(a, b)
+        val hi = maxOf(a, b)
+        val hasDecimal = m.groupValues[1].contains('.') || m.groupValues[2].contains('.')
+        return temps.any { t ->
+            if (hasDecimal) t >= lo - 0.05 && t <= hi + 0.05
+            else kotlin.math.floor(t) >= lo && kotlin.math.floor(t) <= hi
+        }
+    }
+
     val num = needle.toDoubleOrNull() ?: return false
 
-    val temps = listOfNotNull(temperatureC, apparentTemperatureC)
     val tempHit = temps.any { t ->
         if (needle.contains('.')) kotlin.math.abs(t - num) < 0.05
         else kotlin.math.floor(t).toInt() == num.toInt()
@@ -413,4 +430,8 @@ private fun RunRecord.matchesQuery(query: String): Boolean {
 
     return humidityPercent != null && humidityPercent.toDouble() == num
 }
+
+/** 温度区间，如 1-5、1~5、1到5、-5--1、1.5-3.5 */
+private val TempRange = Regex("""^(-?\d+(?:\.\d+)?)\s*(?:-|~|—|到|至)\s*(-?\d+(?:\.\d+)?)$""")
+
 
